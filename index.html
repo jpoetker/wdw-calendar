@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WDW Events Calendar</title>
+<style>
+  body { font: 17px/1.55 system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; color: #1b1b1f; }
+  a.btn { display: inline-block; padding: 12px 20px; background: #0b3d91; color: #fff; border-radius: 8px; text-decoration: none; margin: 4px 8px 4px 0; }
+  code { background: #f1f1f4; padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Walt Disney World Events Calendar</h1>
+<p>Parties, festivals, runDisney weekends, after-hours events and festival concert lineups, rebuilt weekly from
+<a href="https://disneystreamernetwork.com/events">Disney Streamer Network's events calendar</a>.
+Always confirm details with Disney.</p>
+<p>
+  <a class="btn" id="sub" href="wdw-events.ics">Subscribe in Calendar</a>
+  <a class="btn" href="wdw-events.ics" download>Download .ics</a>
+</p>
+<p>Subscription URL: <code id="url">wdw-events.ics</code></p>
+<script>
+  const u = new URL('wdw-events.ics', location.href);
+  document.getElementById('url').textContent = u.href;
+  document.getElementById('sub').href = 'webcal://' + u.host + u.pathname;
+</script>
+</body>
+</html>

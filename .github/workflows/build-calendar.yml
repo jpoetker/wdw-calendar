@@ -1,0 +1,58 @@
+name: Build WDW events calendar
+
+on:
+  schedule:
+    - cron: "17 11 * * 1"   # Mondays 11:17 UTC (6:17 AM ET)
+  workflow_dispatch:         # "Run workflow" button for manual refreshes
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      - name: Fetch events data
+        run: |
+          curl -fsSL --retry 3 --retry-delay 10 \
+            -A "Mozilla/5.0 (wdw-calendar feed builder; +https://github.com/${{ github.repository }})" \
+            -o events.js https://disneystreamernetwork.com/js/events.js
+
+      - name: Build ICS
+        run: |
+          mkdir -p public
+          python3 scripts/build_ics.py events.js public/wdw-events.ics | tee build.log
+          # Sanity check: refuse to publish a gutted feed if the site's format changes.
+          n=$(grep -o 'wrote [0-9]*' build.log | grep -o '[0-9]*')
+          if [ "${n:-0}" -lt 20 ]; then echo "Only $n events parsed; keeping previous feed." >&2; exit 1; fi
+          cp index.html public/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
